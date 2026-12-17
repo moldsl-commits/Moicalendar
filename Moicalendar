@@ -1,0 +1,37 @@
+.github/workflows/build.yml
+name: Build MoiKalendar APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Скачивание репозитория
+        uses: actions/checkout@v4
+
+      - name: Установка Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Настройка Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Распаковка архива проекта
+        run: unzip -q MoiKalendar_Android_project.zip
+
+      - name: Сборка Debug APK
+        working-directory: ./MoiKalendar
+        run: gradle assembleDebug
+
+      - name: Сохранение готового APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoiKalendar-debug-apk
+          path: MoiKalendar/app/build/outputs/apk/debug/*.apk
